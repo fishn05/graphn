@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createForceData, sameTopology } from '../src/graph/rendering/force-data.ts'
+import { createCentroidGravity } from '../src/graph/rendering/force-2d.ts'
 import { addEdge, addNode, deleteNode, renameNode, setEdgeWeight } from '../src/graph/model/graph-editing.ts'
 import { demoGraph } from '../src/graph/model/graph.ts'
 
@@ -74,4 +75,27 @@ test('weight and label edits do not require the force engine to reload topology'
   assert.ok(sameTopology(demoGraph, renameNode(demoGraph, 'a', 'Start')!))
   assert.ok(!sameTopology(demoGraph, addNode(demoGraph)))
   assert.ok(!sameTopology(demoGraph, addEdge(demoGraph, 'a', 'd', 0)!))
+})
+
+test('centroid gravity pulls disconnected nodes toward their shared center without net drift', () => {
+  const nodes = [
+    { x: 100, y: 200, z: -50, vx: 0, vy: 0, vz: 0 },
+    { x: 500, y: 200, z: 150, vx: 0, vy: 0, vz: 0 },
+  ]
+  const gravity2D = createCentroidGravity(0.05, 2)
+  gravity2D.initialize(nodes)
+  gravity2D(1)
+  assert.equal(nodes[0].vx, 10)
+  assert.equal(nodes[1].vx, -10)
+  assert.equal(nodes[0].vy, 0)
+  assert.equal(nodes[1].vy, 0)
+  assert.equal(nodes[0].vz, 0)
+  assert.equal(nodes[0].vx + nodes[1].vx, 0)
+
+  const gravity3D = createCentroidGravity(0.05, 3)
+  gravity3D.initialize(nodes)
+  gravity3D(0.5)
+  assert.equal(nodes[0].vz, 2.5)
+  assert.equal(nodes[1].vz, -2.5)
+  assert.equal(nodes[0].vz + nodes[1].vz, 0)
 })
