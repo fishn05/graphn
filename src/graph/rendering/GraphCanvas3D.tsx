@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ForceGraph3DInstance } from '3d-force-graph'
 import { edgeWeightFont, nodeLabelFont } from './canvas-fonts'
+import { CHARGE_DISTANCE_MAX, CHARGE_STRENGTH, GRAVITY_STRENGTH, createCentroidGravity } from './force-2d'
 import { NODE_RADIUS, ZOOM_STEP, type GraphCanvasProps } from './GraphCanvas'
 import { createForceData, sameTopology, type ForceLink, type ForceNode } from './force-data'
 import type { GraphModel } from '../model/graph'
@@ -245,7 +246,8 @@ export function GraphCanvas3D(props: Props) {
         .onEngineTick(fitPending)
         .onEngineStop(fitPending)
       next.d3Force('link')?.distance(120)
-      next.d3Force('charge')?.strength(-260)
+      next.d3Force('charge')?.strength(CHARGE_STRENGTH).distanceMax(CHARGE_DISTANCE_MAX)
+      next.d3Force('gravity', createCentroidGravity<ForceNode>(GRAVITY_STRENGTH, 3))
 
       canvas = surface
       surface.classList.add('graph-canvas')
